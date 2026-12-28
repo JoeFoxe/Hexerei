@@ -9,7 +9,6 @@ import net.joefoxe.hexerei.fluid.PotionFluid;
 import net.joefoxe.hexerei.fluid.PotionFluidHandler;
 import net.joefoxe.hexerei.util.HexereiUtil;
 import net.minecraft.advancements.*;
-import net.minecraft.advancements.critereon.RecipeUnlockedTrigger;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.data.recipes.RecipeBuilder;
@@ -85,32 +84,6 @@ public class AddToCandleRecipeBuilder implements RecipeBuilder {
 
     @Override
     public void save(RecipeOutput recipeOutput, String id) {
-//        AdvancementHolder holder = recipeOutput.advancement()
-//                .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(ResourceLocation.parse(id)))
-//                .rewards(AdvancementRewards.Builder.recipe(ResourceLocation.parse(id)))
-//                .requirements(AdvancementRequirements.Strategy.OR)
-//                .build(ResourceLocation.withDefaultNamespace("recipe/root"));
-//
-//        AddToCandleRecipe recipe = new AddToCandleRecipe(this.ingredient, this.result);
-//
-//        String path = ResourceLocation.parse(id).getPath();
-//
-//        recipeOutput.accept(ResourceLocation.fromNamespaceAndPath(Hexerei.MOD_ID, path.trim()), recipe, holder);
-
-
-
-
-
-        AdvancementHolder holder = recipeOutput.advancement()
-                .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(ResourceLocation.parse(id)))
-                .rewards(AdvancementRewards.Builder.recipe(ResourceLocation.parse(id)))
-                .requirements(AdvancementRequirements.Strategy.OR)
-                .build(ResourceLocation.withDefaultNamespace("recipes/root"));
-//        this.advancement.build(ResourceLocation.withDefaultNamespace("recipes/root"))
-//                .addCriterion("has_the_recipe",
-//                        RecipeUnlockedTrigger.unlocked(pRecipeId))
-//                .rewards(AdvancementRewards.Builder.recipe(pRecipeId)).requirements(RequirementsStrategy.OR);
-
         FluidStack fls1 = PotionFluidHandler.getFluidFromPotion(Potions.FIRE_RESISTANCE, PotionFluid.BottleType.SPLASH, 250);
 
         FluidStack fls2 = PotionFluidHandler.getFluidFromPotion(Potions.WATER, PotionFluid.BottleType.SPLASH, 250);
@@ -121,7 +94,7 @@ public class AddToCandleRecipeBuilder implements RecipeBuilder {
 
         String path = ResourceLocation.parse(id).getPath();
 
-        recipeOutput.accept(ResourceLocation.fromNamespaceAndPath(Hexerei.MOD_ID, path.trim()), recipe, holder);
+        recipeOutput.accept(ResourceLocation.fromNamespaceAndPath(Hexerei.MOD_ID, path.trim()), recipe, null);
 
     }
 
