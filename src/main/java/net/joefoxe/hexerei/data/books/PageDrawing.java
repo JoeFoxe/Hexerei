@@ -67,6 +67,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.client.ClientHooks;
+import net.neoforged.neoforge.client.ClientTooltipFlag;
 import net.neoforged.neoforge.client.event.RenderTooltipEvent;
 import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
 import net.neoforged.neoforge.client.model.data.ModelData;
@@ -4027,7 +4028,11 @@ public class PageDrawing {
 
         this.tooltipStack = stack;
         if (!this.tooltipStack.isEmpty()) {
-            List<Component> tooltip = stack.getTooltipLines(Item.TooltipContext.EMPTY, Hexerei.proxy.getPlayer(), Minecraft.getInstance().options.advancedItemTooltips ? TooltipFlag.Default.ADVANCED : TooltipFlag.Default.NORMAL);
+            Minecraft minecraft = Minecraft.getInstance();
+            List<Component> tooltip = stack.getTooltipLines(
+                    Item.TooltipContext.of(minecraft.level),
+                    Hexerei.proxy.getPlayer(),
+                    ClientTooltipFlag.of(minecraft.options.advancedItemTooltips ? TooltipFlag.Default.ADVANCED : TooltipFlag.Default.NORMAL));
 
             if (!tooltip.isEmpty())
                 tooltip.addAll(this.tooltipText);

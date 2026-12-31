@@ -1,17 +1,15 @@
 package net.joefoxe.hexerei.item.custom;
 
 import com.mojang.datafixers.util.Pair;
-import net.joefoxe.hexerei.Hexerei;
 import net.joefoxe.hexerei.client.renderer.entity.model.BroomKeychainChainModel;
 import net.joefoxe.hexerei.client.renderer.entity.model.BroomKeychainModel;
 import net.joefoxe.hexerei.item.ModDataComponents;
 import net.joefoxe.hexerei.util.HexereiUtil;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
-import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -52,18 +50,18 @@ public class KeychainItem extends BroomAttachmentItem {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
-        RegistryAccess access = Hexerei.DynamicRegistries.get();
         CompoundTag inv = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
         ListTag tagList = inv.getList("Items", Tag.TAG_COMPOUND);
-        CompoundTag compoundtag = tagList.getCompound(0);
-        CompoundTag itemTags = tagList.getCompound(0);
+        CompoundTag itemTag = tagList.isEmpty() ? new CompoundTag() : tagList.getCompound(0);
+        HolderLookup.Provider registries = context != null ? context.registries() : null;
+        ItemStack containedStack = !itemTag.isEmpty() && registries != null
+                ? ItemStack.parseOptional(registries, itemTag)
+                : ItemStack.EMPTY;
 
-        MutableComponent itemText = Component.translatable(ItemStack.parseOptional(access, compoundtag).getDescriptionId()).withStyle(Style.EMPTY.withColor(TextColor.fromRgb(0x998800)));
-
-        if (Screen.hasShiftDown()) {
+        if (tooltipFlag != null && tooltipFlag.hasShiftDown()) {
             tooltipComponents.add(Component.translatable("<%s>", Component.translatable("tooltip.hexerei.shift").withStyle(Style.EMPTY.withColor(TextColor.fromRgb(0xAA6600)))).withStyle(Style.EMPTY.withColor(TextColor.fromRgb(0x999999))));
 
-            if (!ItemStack.parseOptional(access, itemTags).isEmpty())
+            if (!containedStack.isEmpty())
                 tooltipComponents.add(Component.translatable("tooltip.hexerei.keychain_with_item").withStyle(Style.EMPTY.withColor(TextColor.fromRgb(0x999999))));
             else
                 tooltipComponents.add(Component.translatable("tooltip.hexerei.keychain_without_item").withStyle(Style.EMPTY.withColor(TextColor.fromRgb(0x999999))));
@@ -72,8 +70,8 @@ public class KeychainItem extends BroomAttachmentItem {
             tooltipComponents.add(Component.translatable("tooltip.hexerei.broom_attachments").withStyle(Style.EMPTY.withColor(TextColor.fromRgb(0x999999))));
         }
 
-
-        if (!ItemStack.parseOptional(access, itemTags).isEmpty()) {
+        if (!containedStack.isEmpty()) {
+            MutableComponent itemText = Component.translatable(containedStack.getDescriptionId()).withStyle(Style.EMPTY.withColor(TextColor.fromRgb(0x998800)));
             tooltipComponents.add(Component.translatable("tooltip.hexerei.keychain_contains", itemText).withStyle(Style.EMPTY.withColor(TextColor.fromRgb(0x999999))));
         }
 

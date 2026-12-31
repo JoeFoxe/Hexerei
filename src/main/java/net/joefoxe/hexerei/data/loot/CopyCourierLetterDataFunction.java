@@ -5,7 +5,6 @@ import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonObject;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.joefoxe.hexerei.Hexerei;
 import net.joefoxe.hexerei.item.ModItems;
 import net.joefoxe.hexerei.tileentity.CourierLetterTile;
 import net.joefoxe.hexerei.tileentity.CourierPackageTile;
@@ -38,9 +37,9 @@ public class CopyCourierLetterDataFunction extends LootItemConditionalFunction {
     protected ItemStack run(ItemStack stack, LootContext context) {
         BlockEntity blockEntity = context.getParamOrNull(LootContextParams.BLOCK_ENTITY);
         if (blockEntity instanceof CourierLetterTile courierLetterTile) {
-            CompoundTag tag = courierLetterTile.saveData(new CompoundTag(), Hexerei.DynamicRegistries.get());
+            CompoundTag tag = courierLetterTile.saveData(new CompoundTag(), context.getLevel().registryAccess());
             if (!tag.isEmpty())
-                BlockItem.setBlockEntityData(stack, courierLetterTile.getType(), courierLetterTile.save(new CompoundTag(), Hexerei.DynamicRegistries.get()));
+                BlockItem.setBlockEntityData(stack, courierLetterTile.getType(), courierLetterTile.save(new CompoundTag(), context.getLevel().registryAccess()));
             return stack;
         }
 

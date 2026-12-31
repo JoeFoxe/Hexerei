@@ -4,8 +4,8 @@ import net.joefoxe.hexerei.Hexerei;
 import net.joefoxe.hexerei.container.PackageContainer;
 import net.joefoxe.hexerei.tileentity.HerbJarTile;
 import net.joefoxe.hexerei.tileentity.ModTileEntities;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
@@ -75,12 +75,12 @@ public class CourierPackageItem extends BlockItem {
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
         super.appendHoverText(stack, context, tooltipComponents, tooltipFlag);
 
-        CourierPackageItem.PackageInvWrapper wrapper = new CourierPackageItem.PackageInvWrapper(stack);
-
-        if(Screen.hasShiftDown()) {
+        if (tooltipFlag != null && tooltipFlag.hasShiftDown()) {
+            CourierPackageItem.PackageInvWrapper wrapper = new CourierPackageItem.PackageInvWrapper(stack);
+            HolderLookup.Provider registries = context != null ? context.registries() : null;
             tooltipComponents.add(Component.translatable("<%s>", Component.translatable("tooltip.hexerei.shift").withStyle(Style.EMPTY.withColor(TextColor.fromRgb(0xAA6600)))).withStyle(Style.EMPTY.withColor(TextColor.fromRgb(0x999999))));
 
-            if(wrapper.isEmpty()) {
+            if (wrapper.isEmpty(registries)) {
                 // say how to open the menu and seal
                 tooltipComponents.add(Component.translatable("tooltip.hexerei.courier_package_use").withStyle(Style.EMPTY.withColor(TextColor.fromRgb(0x999999))));
                 tooltipComponents.add(Component.translatable("tooltip.hexerei.courier_package_menu").withStyle(Style.EMPTY.withColor(TextColor.fromRgb(0x999999))));
@@ -164,6 +164,18 @@ public class CourierPackageItem extends BlockItem {
         public boolean isEmpty() {
             NonNullList<ItemStack> list = getItemList();
             for(ItemStack stack1 : list) {
+                if (!stack1.isEmpty())
+                    return false;
+            }
+            return true;
+        }
+
+        public boolean isEmpty(@Nullable HolderLookup.Provider registries) {
+            if (registries == null) {
+                return true;
+            }
+            NonNullList<ItemStack> list = getItemList(registries);
+            for (ItemStack stack1 : list) {
                 if (!stack1.isEmpty())
                     return false;
             }
@@ -292,17 +304,22 @@ public class CourierPackageItem extends BlockItem {
         }
 
         private NonNullList<ItemStack> getItemList() {
+            return getItemList(null);
+        }
+
+        private NonNullList<ItemStack> getItemList(@Nullable HolderLookup.Provider registries) {
             CustomData data = this.stack.getOrDefault(DataComponents.BLOCK_ENTITY_DATA, CustomData.EMPTY);
             CompoundTag rootTag = data.copyTag();
             if (cachedTag == null || !cachedTag.equals(rootTag))
-                itemStacksCache = refreshItemList(rootTag);
+                itemStacksCache = refreshItemList(rootTag, registries);
             return itemStacksCache;
         }
 
-        private NonNullList<ItemStack> refreshItemList(CompoundTag rootTag) {
+        private NonNullList<ItemStack> refreshItemList(CompoundTag rootTag, @Nullable HolderLookup.Provider registries) {
             NonNullList<ItemStack> itemStacks = NonNullList.withSize(getSlots(), ItemStack.EMPTY);
             if (rootTag != null && rootTag.contains("Items", CompoundTag.TAG_LIST)) {
-                ContainerHelper.loadAllItems(rootTag, itemStacks, Hexerei.DynamicRegistries.get());
+                HolderLookup.Provider provider = registries != null ? registries : Hexerei.DynamicRegistries.get();
+                ContainerHelper.loadAllItems(rootTag, itemStacks, provider);
             }
             cachedTag = rootTag;
             return itemStacks;

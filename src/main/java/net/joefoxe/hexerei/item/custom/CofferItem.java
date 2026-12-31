@@ -1,9 +1,9 @@
 package net.joefoxe.hexerei.item.custom;
 
+import net.joefoxe.hexerei.Hexerei;
 import net.joefoxe.hexerei.container.CofferContainer;
 import net.joefoxe.hexerei.event.ClientEvents;
 import net.joefoxe.hexerei.util.HexereiUtil;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.color.item.ItemColor;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
@@ -24,7 +24,6 @@ import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.items.ItemStackHandler;
 
 import javax.annotation.Nullable;
@@ -128,8 +127,8 @@ public class CofferItem extends BlockItem {
     public Optional<TooltipComponent> getTooltipImage(ItemStack stack) {
         ItemStackHandler handler = createHandler();
         CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
-        if (tag.contains("Inventory") && FMLEnvironment.dist.isClient())
-            handler.deserializeNBT(Minecraft.getInstance().level.registryAccess(), tag.getCompound("Inventory"));
+        if (tag.contains("Inventory"))
+            handler.deserializeNBT(Hexerei.DynamicRegistries.get(), tag.getCompound("Inventory"));
 
         return Optional.of(new CofferItem.CofferItemToolTip(handler, stack));
     }

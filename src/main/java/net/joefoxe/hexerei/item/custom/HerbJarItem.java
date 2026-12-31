@@ -94,7 +94,15 @@ public class HerbJarItem extends BlockItem {
         if (compoundtag == null) {
             return ItemStack.EMPTY;
         } else {
-            return ItemStack.parseOptional(Hexerei.DynamicRegistries.get(), compoundtag.copyTag().getCompound("Inventory").getList("Items", 10).getCompound(0));
+            ListTag items = compoundtag.copyTag().getCompound("Inventory").getList("Items", 10);
+            if (items.isEmpty()) {
+                return ItemStack.EMPTY;
+            }
+            CompoundTag itemTag = items.getCompound(0);
+            if (itemTag.isEmpty()) {
+                return ItemStack.EMPTY;
+            }
+            return ItemStack.parseOptional(Hexerei.DynamicRegistries.get(), itemTag);
         }
     }
 

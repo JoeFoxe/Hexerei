@@ -10,10 +10,9 @@ import net.joefoxe.hexerei.item.data_components.FluteData;
 import net.joefoxe.hexerei.tileentity.CofferTile;
 import net.joefoxe.hexerei.tileentity.ModTileEntities;
 import net.joefoxe.hexerei.util.HexereiUtil;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -280,14 +279,15 @@ public class Coffer extends BaseEntityBlock implements ITileEntity<CofferTile>, 
     @Override
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
 
-        if(Screen.hasShiftDown()) {
+        if (tooltipFlag != null && tooltipFlag.hasShiftDown()) {
 //            tooltip.add(Component.translatable("<%s>", Component.translatable("tooltip.hexerei.shift").withStyle(Style.EMPTY.withColor(TextColor.fromRgb(0xAA6600)))).withStyle(Style.EMPTY.withColor(TextColor.fromRgb(0x999999))));
             if(stack.getItem() instanceof CofferItem cofferItem) {
                 ItemStackHandler handler = cofferItem.createHandler();
 
                 CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
-                if (tag.contains("Inventory") && context.level() != null)
-                    handler.deserializeNBT(context.level().registryAccess(), tag.getCompound("Inventory"));
+                HolderLookup.Provider registries = context != null ? context.registries() : null;
+                if (tag.contains("Inventory") && registries != null)
+                    handler.deserializeNBT(registries, tag.getCompound("Inventory"));
                 if(isEmpty(handler)){
                     tooltipComponents.add(Component.translatable("tooltip.hexerei.coffer_shift").withStyle(Style.EMPTY.withColor(TextColor.fromRgb(0x999999))));
                     tooltipComponents.add(Component.translatable("tooltip.hexerei.coffer_shift_2").withStyle(Style.EMPTY.withColor(TextColor.fromRgb(0x999999))));

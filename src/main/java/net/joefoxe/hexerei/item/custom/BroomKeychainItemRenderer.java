@@ -68,23 +68,25 @@ public class BroomKeychainItemRenderer extends CustomItemRenderer {
 
 
         CompoundTag tag2 = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
-        if(tag2.contains("Items")){
+        if (tag2.contains("Items")) {
             ListTag list = tag2.getList("Items", 10);
-            ItemStack other = ItemStack.parseOptional(Hexerei.DynamicRegistries.get(), list.getCompound(0));
-            if (!other.isEmpty() && !list.isEmpty()) {
+            if (!list.isEmpty()) {
+                ItemStack other = ItemStack.parseOptional(Hexerei.DynamicRegistries.get(), list.getCompound(0));
+                if (!other.isEmpty()) {
 
-                matrixStackIn.pushPose();
+                    matrixStackIn.pushPose();
 
-                matrixStackIn.translate((16.0F * (-0.25D))/ 16f,
-                        -(16.0F * (0.25D + 0.035))/ 16f,
-                        0);
-                matrixStackIn.scale(0.4f, 0.4f, 0.4f);
+                    matrixStackIn.translate((16.0F * (-0.25D)) / 16f,
+                            -(16.0F * (0.25D + 0.035)) / 16f,
+                            0);
+                    matrixStackIn.scale(0.4f, 0.4f, 0.4f);
 
-                //0.4 scale
+                    //0.4 scale
 
-                renderItem(other, displayContext, matrixStackIn, bufferIn, combinedLightIn);
+                    renderItem(other, displayContext, matrixStackIn, bufferIn, combinedLightIn);
 
-                matrixStackIn.popPose();
+                    matrixStackIn.popPose();
+                }
             }
         }
 

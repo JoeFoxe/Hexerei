@@ -40,6 +40,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec2;
+import net.neoforged.neoforge.client.ClientTooltipFlag;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import net.neoforged.neoforge.client.model.data.ModelData;
 
@@ -276,7 +277,13 @@ public class BookOfShadowsScreen extends Screen {
 
 
         if (altar.currentBook.isOpened() && altar.openedPercent < 0.15f && altar.turnPage == 0 && (altar.drawing.drawTooltipStack || altar.drawing.drawTooltipText)){
-            List<Component> tooltip = altar.drawing.tooltipStack != null && !altar.drawing.tooltipStack.isEmpty() ? altar.drawing.tooltipStack.getTooltipLines(Item.TooltipContext.EMPTY, Hexerei.proxy.getPlayer(), Minecraft.getInstance().options.advancedItemTooltips ? TooltipFlag.Default.ADVANCED : TooltipFlag.Default.NORMAL) : new ArrayList<>();
+            Minecraft minecraft = Minecraft.getInstance();
+            List<Component> tooltip = altar.drawing.tooltipStack != null && !altar.drawing.tooltipStack.isEmpty()
+                    ? altar.drawing.tooltipStack.getTooltipLines(
+                            Item.TooltipContext.of(minecraft.level),
+                            Hexerei.proxy.getPlayer(),
+                            ClientTooltipFlag.of(minecraft.options.advancedItemTooltips ? TooltipFlag.Default.ADVANCED : TooltipFlag.Default.NORMAL))
+                    : new ArrayList<>();
 
             if (!tooltip.isEmpty())
                 tooltip.addAll(altar.drawing.tooltipText);
