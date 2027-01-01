@@ -41,6 +41,7 @@ import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
+import net.neoforged.neoforge.client.ClientTooltipFlag;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import net.neoforged.neoforge.client.model.data.ModelData;
 import org.joml.Matrix4f;
@@ -184,7 +185,10 @@ public class OwlScreen extends AbstractContainerScreen<OwlContainer> {
                     components.add(Component.translatable("tooltip.hexerei.owl_favorite_block2").withStyle(ChatFormatting.GRAY));
                     components.add(Component.literal(""));
                     if (minecraft != null)
-                        components.addAll(list.get(0).getFavoriteBlock().asItem().getDefaultInstance().getTooltipLines(Item.TooltipContext.EMPTY, minecraft.player, minecraft.options.advancedItemTooltips ? TooltipFlag.Default.ADVANCED : TooltipFlag.Default.NORMAL));
+                        components.addAll(list.get(0).getFavoriteBlock().asItem().getDefaultInstance().getTooltipLines(
+                                Item.TooltipContext.of(minecraft.level),
+                                minecraft.player,
+                                ClientTooltipFlag.of(minecraft.options.advancedItemTooltips ? TooltipFlag.Default.ADVANCED : TooltipFlag.Default.NORMAL)));
                 }
                 else if (hovering(mouseX, mouseY, 8D, 8D, 161, 46)) {
                     components.add(Component.translatable("tooltip.hexerei.owl_close_quirks_tab"));

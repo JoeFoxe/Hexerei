@@ -2,7 +2,6 @@ package net.joefoxe.hexerei.data.candle;
 
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import net.joefoxe.hexerei.Hexerei;
 import net.joefoxe.hexerei.tileentity.CandleTile;
 import net.joefoxe.hexerei.util.HexereiUtil;
 import net.minecraft.commands.arguments.ParticleArgument;
@@ -49,7 +48,7 @@ public class BonemealingCandleEffect extends AbstractCandleEffect{
             }
             try {
                 if (candleData.effectParticle != null && level.isClientSide() && candleData.effectParticle != null && !candleData.effectParticle.isEmpty())
-                    particle = ParticleArgument.readParticle(new StringReader(candleData.effectParticle.get(new Random().nextInt(candleData.effectParticle.size()))), Hexerei.DynamicRegistries.get());
+                    particle = ParticleArgument.readParticle(new StringReader(candleData.effectParticle.get(new Random().nextInt(candleData.effectParticle.size()))), level.registryAccess());
             } catch (CommandSyntaxException e) {
                 // shrug
             }

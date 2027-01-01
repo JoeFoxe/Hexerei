@@ -160,7 +160,7 @@ public class CofferTile extends RandomizableContainerBlockEntity implements Worl
 
             CompoundTag tag = this.self.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
 
-            CompoundTag inv = this.itemStackHandler.serializeNBT(Hexerei.DynamicRegistries.get());
+            CompoundTag inv = this.itemStackHandler.serializeNBT(this.level != null ? this.level.registryAccess() : Hexerei.DynamicRegistries.get());
 
 //            boolean flag = false;
 //            for(int i = 0; i < 36; i++)

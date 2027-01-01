@@ -80,8 +80,10 @@ public class BroomItem extends BroomStickItem {
 
     public Optional<TooltipComponent> getTooltipImage(ItemStack stack) {
         ItemStackHandler handler = createHandler();
-
-        handler.deserializeNBT(Hexerei.DynamicRegistries.get(), stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().getCompound("Inventory"));
+        CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
+        if (tag.contains("Inventory")) {
+            handler.deserializeNBT(Hexerei.DynamicRegistries.get(), tag.getCompound("Inventory"));
+        }
 
         return Optional.of(new BroomItem.BroomItemToolTip(handler, stack));
     }

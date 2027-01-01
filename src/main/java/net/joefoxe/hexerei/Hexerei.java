@@ -61,6 +61,7 @@ import net.minecraft.world.entity.SpawnPlacementTypes;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DispenserBlock;
@@ -119,11 +120,48 @@ public class Hexerei {
 
 	public static class DynamicRegistries {
 		public static RegistryAccess get() {
-			return EffectiveSide.get().isClient() ? ClientDynamicRegistries.get() : ServerLifecycleHooks.getCurrentServer().registryAccess();
+			if (FMLEnvironment.dist == Dist.CLIENT && EffectiveSide.get().isClient()) {
+				return ClientDynamicRegistries.get();
+			}
+			MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
+			if (server != null) {
+				return server.registryAccess();
+			}
+			if (FMLEnvironment.dist == Dist.CLIENT) {
+				return ClientDynamicRegistries.get();
+			}
+			return RegistryAccess.EMPTY;
 		}
 
 		private static class ClientDynamicRegistries {
-			public static RegistryAccess get() { return Minecraft.getInstance().hasSingleplayerServer() ? Minecraft.getInstance().getSingleplayerServer().registryAccess() : Minecraft.getInstance().level.registryAccess(); }
+			public static RegistryAccess get() {
+				Minecraft minecraft = Minecraft.getInstance();
+				if (minecraft == null) {
+					return RegistryAccess.EMPTY;
+				}
+				Level level = minecraft.level;
+				if (level != null) {
+					RegistryAccess access = level.registryAccess();
+					if (access != null) {
+						return access;
+					}
+				}
+				var connection = minecraft.getConnection();
+				if (connection != null) {
+					RegistryAccess access = connection.registryAccess();
+					if (access != null) {
+						return access;
+					}
+				}
+				MinecraftServer singleplayerServer = minecraft.getSingleplayerServer();
+				if (singleplayerServer != null) {
+					RegistryAccess access = singleplayerServer.registryAccess();
+					if (access != null) {
+						return access;
+					}
+				}
+				return RegistryAccess.EMPTY;
+			}
 		}
 	}
 

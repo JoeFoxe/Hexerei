@@ -3,7 +3,7 @@ package net.joefoxe.hexerei.item.custom;
 import net.joefoxe.hexerei.Hexerei;
 import net.joefoxe.hexerei.util.HexereiPacketHandler;
 import net.joefoxe.hexerei.util.message.AskForMapDataPacket;
-import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -72,12 +72,16 @@ public class CrowAmuletItem extends Item {
     public Component getName(ItemStack pStack) {
         CompoundTag inv = pStack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
         ListTag tagList = inv.getList("Items", Tag.TAG_COMPOUND);
-        CompoundTag compoundtag = tagList.getCompound(0);
-        ItemStack stack = ItemStack.parseOptional(Hexerei.DynamicRegistries.get(), compoundtag);
-        if(!stack.isEmpty()) {
-            if(stack.has(DataComponents.CUSTOM_NAME))
-                return Component.translatable("").append(stack.getHoverName()).append(Component.translatable("item.hexerei.crow_filled_amulet"));
-            return Component.translatable(ItemStack.parseOptional(Hexerei.DynamicRegistries.get(), compoundtag).getDescriptionId()).append(Component.translatable("item.hexerei.crow_filled_amulet"));
+        if (!tagList.isEmpty()) {
+            CompoundTag compoundtag = tagList.getCompound(0);
+            if (!compoundtag.isEmpty()) {
+                ItemStack stack = ItemStack.parseOptional(Hexerei.DynamicRegistries.get(), compoundtag);
+                if (!stack.isEmpty()) {
+                    if (stack.has(DataComponents.CUSTOM_NAME))
+                        return Component.translatable("").append(stack.getHoverName()).append(Component.translatable("item.hexerei.crow_filled_amulet"));
+                    return Component.translatable(stack.getDescriptionId()).append(Component.translatable("item.hexerei.crow_filled_amulet"));
+                }
+            }
         }
 
         return super.getName(pStack);
@@ -87,15 +91,16 @@ public class CrowAmuletItem extends Item {
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
         CompoundTag inv = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
         ListTag tagList = inv.getList("Items", Tag.TAG_COMPOUND);
-        CompoundTag compoundtag = tagList.getCompound(0);
-        CompoundTag itemTags = tagList.getCompound(0);
+        CompoundTag itemTag = tagList.isEmpty() ? new CompoundTag() : tagList.getCompound(0);
+        HolderLookup.Provider registries = context != null ? context.registries() : null;
+        ItemStack containedStack = !itemTag.isEmpty() && registries != null
+                ? ItemStack.parseOptional(registries, itemTag)
+                : ItemStack.EMPTY;
 
-        MutableComponent itemText = Component.translatable(ItemStack.parseOptional(Hexerei.DynamicRegistries.get(), compoundtag).getDescriptionId()).withStyle(Style.EMPTY.withColor(TextColor.fromRgb(0x998800)));
-
-        if(Screen.hasShiftDown()) {
+        if (tooltipFlag != null && tooltipFlag.hasShiftDown()) {
             tooltipComponents.add(Component.translatable("<%s>", Component.translatable("tooltip.hexerei.shift").withStyle(Style.EMPTY.withColor(TextColor.fromRgb(0xAA6600)))).withStyle(Style.EMPTY.withColor(TextColor.fromRgb(0x999999))));
 
-            if(!ItemStack.parseOptional(Hexerei.DynamicRegistries.get(), itemTags).isEmpty())
+            if (!containedStack.isEmpty())
                 tooltipComponents.add(Component.translatable("tooltip.hexerei.keychain_with_item").withStyle(Style.EMPTY.withColor(TextColor.fromRgb(0x999999))));
             else
                 tooltipComponents.add(Component.translatable("tooltip.hexerei.keychain_without_item").withStyle(Style.EMPTY.withColor(TextColor.fromRgb(0x999999))));
@@ -106,8 +111,8 @@ public class CrowAmuletItem extends Item {
             tooltipComponents.add(Component.translatable("[%s]", Component.translatable("tooltip.hexerei.shift").withStyle(Style.EMPTY.withColor(TextColor.fromRgb(0xAAAA00)))).withStyle(Style.EMPTY.withColor(TextColor.fromRgb(0x999999))));
         }
 
-
-        if(!ItemStack.parseOptional(Hexerei.DynamicRegistries.get(), itemTags).isEmpty()) {
+        if (!containedStack.isEmpty()) {
+            MutableComponent itemText = Component.translatable(containedStack.getDescriptionId()).withStyle(Style.EMPTY.withColor(TextColor.fromRgb(0x998800)));
             tooltipComponents.add(Component.translatable("tooltip.hexerei.keychain_contains", itemText).withStyle(Style.EMPTY.withColor(TextColor.fromRgb(0x999999))));
         }
 
